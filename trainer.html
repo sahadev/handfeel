@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今日三练 · 手感实验室</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f5f1ea">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<script src="pwa.js" defer></script>
+<meta name="description" content="把 130 个 UI/UX 术语做成可以亲手练的交互。今日三练、章节进度、团队检查清单。">
+<style>
+:root{
+  --paper:#f5f1ea;
+  --card:#fffdfa;
+  --stage:#f8f5ef;
+  --ink:#191714;
+  --ink2:#403a33;
+  --muted:#7c756a;
+  --faint:#a69d90;
+  --line:#e5dfd4;
+  --line2:#d0c6b7;
+  --accent:#d6472b;
+  --accent-deep:#b23a22;
+  --accent-soft:#fbe9e3;
+  --green:#2e7a57;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",ui-sans-serif,system-ui,-apple-system,"Helvetica Neue",sans-serif;
+  --serif:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,"Times New Roman",serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:14px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+::selection{background:var(--accent);color:#fff}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+
+/* ---------- top bar ---------- */
+.top{
+  position:sticky;top:0;z-index:80;
+  background:rgba(245,241,234,.9);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.top-in{display:flex;align-items:center;gap:16px;height:52px}
+.brand{display:flex;align-items:baseline;gap:8px;font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:.02em}
+.brand i{font:9px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--faint);font-style:normal}
+.top nav{display:flex;gap:2px;margin-left:auto}
+.top nav a{font-size:12px;color:var(--muted);padding:6px 11px;border-radius:999px;transition:.18s}
+.top nav a:hover{color:var(--ink);background:rgba(25,23,20,.05)}
+.top nav a.on{color:var(--accent);background:var(--accent-soft)}
+.pill{
+  display:none;align-items:center;gap:7px;font:10.5px var(--mono);color:var(--muted);
+  border:1px solid var(--line2);border-radius:999px;padding:5px 11px;white-space:nowrap;
+}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.pill.on{display:inline-flex}
+
+/* ---------- hero ---------- */
+.hero{padding-top:clamp(44px,7vw,86px);padding-bottom:clamp(30px,4vw,44px);position:relative;overflow:hidden}
+.hero .wm{
+  position:absolute;right:-24px;top:-60px;font-family:var(--serif);font-weight:700;
+  font-size:clamp(160px,24vw,300px);line-height:1;letter-spacing:-.07em;
+  color:transparent;-webkit-text-stroke:1px rgba(25,23,20,.055);pointer-events:none;user-select:none;
+}
+.eyebrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.eyebrow .ln{width:36px;height:1px;background:var(--line2)}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(30px,5.4vw,54px);line-height:1.16;letter-spacing:-.02em;margin:18px 0 0;max-width:15em}
+h1 em{font-style:normal;color:var(--accent)}
+.lead{margin:16px 0 0;max-width:38em;font-size:14.5px;line-height:1.8;color:var(--ink2)}
+.lead b{font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);
+  background:var(--ink);color:#fff;border-radius:999px;padding:11px 20px;
+  font-size:13px;cursor:pointer;transition:.2s;
+}
+.btn:hover{background:var(--accent);border-color:var(--accent)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line2)}
+.btn.ghost:hover{border-color:var(--ink);background:transparent;color:var(--accent)}
+.btn span{font-family:var(--mono);font-size:11px;opacity:.7}
+
+/* ---------- section ---------- */
+section.blk{padding:clamp(30px,4.6vw,52px) 0;border-top:1px solid var(--line)}
+.blk-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.blk-head .no{font:10px var(--mono);color:var(--accent);letter-spacing:.1em}
+.blk-head h2{font-family:var(--serif);font-size:22px;font-weight:700;margin:0;letter-spacing:.01em}
+.blk-head p{margin:0;font-size:11.5px;color:var(--muted)}
+.blk-head .right{margin-left:auto;font:10.5px var(--mono);color:var(--faint)}
+
+/* ---------- daily ---------- */
+.day-label{font:10.5px var(--mono);color:var(--faint);margin-bottom:14px;letter-spacing:.04em}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.dcard{
+  display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:18px 18px 16px;transition:.22s;position:relative;overflow:hidden;
+}
+.dcard:hover{border-color:#d3c9ba;transform:translateY(-2px);box-shadow:0 22px 40px -34px rgba(25,23,20,.6)}
+.dcard .n{font:10px var(--mono);color:var(--faint);letter-spacing:.06em}
+.dcard h3{margin:10px 0 2px;font-size:17px;font-weight:600;letter-spacing:.01em}
+.dcard .en{font:9.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.dcard p{margin:10px 0 0;font-size:12px;line-height:1.7;color:var(--muted);flex:1}
+.dcard .go{
+  margin-top:16px;display:inline-flex;align-items:center;gap:6px;
+  font-size:12px;color:var(--accent);font-weight:500;
+}
+.dcard .go::after{content:"→";transition:transform .2s}
+.dcard:hover .go::after{transform:translateX(3px)}
+.dcard .ask{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:10.5px;line-height:1.6;color:var(--faint)}
+.dcard .seen-tag{position:absolute;right:14px;top:14px;font:9px var(--mono);color:var(--green);letter-spacing:.06em}
+
+/* ---------- progress ---------- */
+.prog-top{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.prog-num{font-family:var(--serif);font-size:40px;line-height:1;font-weight:700}
+.prog-num small{font-family:var(--mono);font-size:12px;color:var(--faint);font-weight:400;margin-left:4px}
+.prog-bar{flex:1;min-width:180px;height:6px;border-radius:3px;background:#e9e2d6;overflow:hidden;margin-bottom:8px}
+.prog-bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .8s cubic-bezier(.22,1,.36,1)}
+.chapters{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:8px}
+.ch{
+  display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:9px 12px;font-size:12px;
+}
+.ch .cno{font:9.5px var(--mono);color:var(--faint)}
+.ch .cname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch .cbar{width:44px;height:3px;border-radius:2px;background:#ece6dc;overflow:hidden;flex:0 0 auto}
+.ch .cbar i{display:block;height:100%;background:var(--accent);width:0}
+.ch .cnum{font:9.5px var(--mono);color:var(--faint);min-width:30px;text-align:right}
+
+/* ---------- team ---------- */
+.team{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:26px;align-items:start}
+.team-copy p{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:var(--muted)}
+.team-copy b{color:var(--ink);font-weight:600}
+.team-copy ul{margin:0;padding-left:16px;font-size:12px;line-height:1.9;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 16px}
+.chip{
+  border:1px solid var(--line2);background:transparent;border-radius:999px;
+  padding:5px 10px;font-size:11px;color:var(--muted);cursor:pointer;transition:.16s;
+}
+.chip:hover{border-color:var(--ink);color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip .k{font-family:var(--mono);font-size:9px;opacity:.55;margin-right:4px}
+.out{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;
+  min-height:180px;
+}
+.out-top{display:flex;align-items:center;gap:8px;margin-bottom:10px;font:10px var(--mono);color:var(--faint);letter-spacing:.08em;text-transform:uppercase}
+.out-top button{
+  margin-left:auto;border:1px solid var(--line2);background:transparent;border-radius:7px;
+  padding:4px 9px;font-size:10.5px;color:var(--ink2);cursor:pointer;transition:.16s;
+}
+.out-top button:hover{border-color:var(--accent);color:var(--accent)}
+pre.list{
+  margin:0;white-space:pre-wrap;word-break:break-word;
+  font:11px/1.95 var(--mono);color:var(--ink2);max-height:340px;overflow:auto;
+}
+pre.list .h{color:var(--accent)}
+
+/* ---------- footer ---------- */
+footer{padding:34px 0 60px;border-top:1px solid var(--line);font-size:10.5px;line-height:1.9;color:var(--faint)}
+footer .row{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+footer a{border-bottom:1px solid var(--line2);padding-bottom:1px}
+footer a:hover{color:var(--accent);border-color:var(--accent)}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:300;
+  background:var(--ink);color:#fff;font-size:11.5px;padding:9px 14px;border-radius:9px;
+  opacity:0;pointer-events:none;transition:.24s;max-width:86vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:860px){
+  .cards{grid-template-columns:1fr}
+  .team{grid-template-columns:1fr}
+  .pill{display:none!important}
+  .top nav{margin-left:auto;max-width:100%;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+  .top nav::-webkit-scrollbar{display:none}
+  .top nav a{padding:6px 8px;font-size:11.5px;white-space:nowrap}
+  .brand i{display:none}
+  h1{max-width:100%}
+}
+@media (max-width:560px){
+  .top nav a[href="glossary.html"],.top nav a[href="escape.html"]{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="trainer.html">手感<i>handfeel</i></a>
+    <nav>
+      <a href="index.html">← 实验室</a>
+      <a href="#daily" class="on">今日三练</a>
+      <a href="#progress">进度</a>
+      <a href="#team">团队版</a>
+      <a href="glossary.html">130 词典</a>
+      <a href="escape.html">越狱</a>
+    </nav>
+    <span class="pill" id="pill"><i></i><span id="pillText">已练 0 / 130</span></span>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div class="wm" aria-hidden="true">练</div>
+    <div class="eyebrow"><span>A Hands-on UI/UX Trainer</span><span class="ln"></span><span>13 Chapters · 130 Drills</span></div>
+    <h1>术语可以背，<br><em>手感只能练。</em></h1>
+    <p class="lead">AI 能说出「滚动吸附」四个字，但它没法让你长出肌肉记忆。这里把 130 个决定产品高级感的交互，做成每天三分钟的<b>亲手练</b>：拖一下、滑一下、把指针甩出边界。</p>
+    <div class="cta">
+      <a class="btn" href="#daily">开始今日三练 <span>90s</span></a>
+      <a class="btn ghost" href="glossary.html">翻 130 个交互词典 <span>→</span></a>
+      <a class="btn ghost" href="escape.html">玩 3 分钟越狱 <span>→</span></a>
+    </div>
+  </div>
+
+  <section class="blk" id="daily">
+    <div class="wrap">
+      <div class="blk-head">
+        <span class="no">01</span>
+        <h2>今日三练</h2>
+        <p>未练的优先，每天换一组</p>
+        <span class="right" id="dayLabel"></span>
+      </div>
+      <div class="day-label" id="dayHint">练完一条，词典里那格才会点亮。</div>
+      <div class="cards" id="dailyCards"></div>
+    </div>
+  </section>
+
+  <section class="blk" id="progress">
+    <div class="wrap">
+      <div class="blk-head">
+        <span class="no">02</span>
+        <h2>你的进度</h2>
+        <p>只记在本机，没有账号，不上传</p>
+        <span class="right" id="progRight"></span>
+      </div>
+      <div class="prog-top">
+        <div class="prog-num"><span id="seenNum">0</span><small>/ 130</small></div>
+        <div class="prog-bar"><i id="progFill"></i></div>
+      </div>
+      <div class="chapters" id="chapters"></div>
+    </div>
+  </section>
+
+  <section class="blk" id="team">
+    <div class="wrap">
+      <div class="blk-head">
+        <span class="no">03</span>
+        <h2>团队版：把它变成评审时的共同语言</h2>
+      </div>
+      <div class="team">
+        <div class="team-copy">
+          <p><b>问题不是没人懂术语，是评审时各说各话。</b>「这里有点卡」和「这是抖动的帧间隔问题，还是动画没接上速度连续性」——后者才能改。</p>
+          <p>选几个章节，生成一份带勾选框的检查清单，直接贴进周会文档或 PR 模板。团队里每个人先各自练一遍，再拿同一份清单对齐。</p>
+          <ul>
+            <li>内训开场：3 分钟越狱，破冰且真的摸到机制</li>
+            <li>评审对照：清单里的术语就是讨论时的坐标</li>
+            <li>新人上手：按章节过，不按时间过</li>
+          </ul>
+        </div>
+        <div>
+          <div class="chips" id="teamChips"></div>
+          <div class="out">
+            <div class="out-top"><span>checklist.md</span><button id="copyBtn" type="button">复制</button></div>
+            <pre class="list" id="out"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <div>
+      内容来自剪藏文章《你说不清楚的效果，AI 也做不出来》。所有交互均为本页重新手写，纯 HTML / CSS / JavaScript，单文件离线运行。<br>
+      这个产品本身不使用倒计时逼单、预勾选、隐藏出口——界面就是论点。
+    </div>
+    <div>
+      <a href="glossary.html">130 个交互词典</a> · <a href="escape.html">光标越狱</a>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const SECTIONS = [
+  {"no":"01","zh":"操作手感与交互精度","en":"Feel & Precision","size":16,"intro":"手感是「顺手」的来源，不是视觉的副产品。"},
+  {"no":"02","zh":"响应速度与动效","en":"Time & Motion","size":14,"intro":"动画不是装饰，是让状态变化被理解的时间材料。"},
+  {"no":"03","zh":"状态管理与体验连续性","en":"Continuity","size":10,"intro":"离开再回来，位置、焦点、上下文都还在。"},
+  {"no":"04","zh":"软件架构与可靠性","en":"Reliability","size":12,"intro":"用户看不见架构，但能看见数据打不打架。"},
+  {"no":"05","zh":"人机交互与认知","en":"Cognition","size":14,"intro":"界面是心智的延伸，不是说明书的替代品。"},
+  {"no":"06","zh":"信息架构与导航","en":"Wayfinding","size":8,"intro":"找到，比搜索更重要；知道在哪，比走得快更重要。"},
+  {"no":"07","zh":"视觉感知与注意力","en":"Perception","size":11,"intro":"眼睛先于逻辑做判断，注意力是最稀缺的资源。"},
+  {"no":"08","zh":"人体工学","en":"Ergonomics","size":6,"intro":"手指有物理现实，屏幕也有边缘与距离。"},
+  {"no":"09","zh":"视觉工艺与字体排版","en":"Craft","size":13,"intro":"差的不是 1px，是那 1px 带来的气质。"},
+  {"no":"10","zh":"无障碍与包容性设计","en":"Accessibility","size":6,"intro":"默认好用，才配叫好用。"},
+  {"no":"11","zh":"AI 交互设计","en":"AI Interaction","size":8,"intro":"把控制权、上下文与信任，放在正确的位置。"},
+  {"no":"12","zh":"容错与反馈设计","en":"Forgiveness","size":6,"intro":"用户出错时，界面不该跟着出错。"},
+  {"no":"13","zh":"设计系统与行为伦理","en":"Systems & Ethics","size":6,"intro":"系统要比人更诚实，也要比人更会收敛复杂度。"}
+];
+const TERMS = [
+  {"zh":"触摸容差","en":"touch slop","desc":"区分点击与拖动的阈值"},
+  {"zh":"滞回机制","en":"hysteresis","desc":"防边缘抖动的迟滞区间"},
+  {"zh":"输入缓冲","en":"input buffering","desc":"提前缓存操作，防止吞掉按键"},
+  {"zh":"手势消歧","en":"gesture disambiguation","desc":"区分单击、长按与滑动"},
+  {"zh":"指针捕获","en":"pointer capture","desc":"拖出元素外也不脱手"},
+  {"zh":"指针取消","en":"pointer cancel","desc":"按下拖走，松手可以反悔"},
+  {"zh":"触觉反馈","en":"haptic feedback","desc":"档位与确认的微震动"},
+  {"zh":"惯性滚动","en":"momentum scrolling","desc":"离手后的自然减速滑行"},
+  {"zh":"滚动吸附","en":"scroll snapping","desc":"停靠时自动精准对齐"},
+  {"zh":"橡皮筋效应","en":"rubber banding","desc":"拉到边界的弹性回弹"},
+  {"zh":"悬停意图","en":"hover intent","desc":"区分路过与有意停留"},
+  {"zh":"安全三角","en":"safe triangle","desc":"斜移子菜单不意外收起"},
+  {"zh":"热区扩展","en":"hit area expansion","desc":"图标不变，点击区变大"},
+  {"zh":"磁吸档位","en":"magnetic detents","desc":"靠近关键值的轻吸附感"},
+  {"zh":"轴向锁定","en":"axis lock","desc":"滑动时锁定横轴或纵轴"},
+  {"zh":"滚动穿透遏制","en":"scroll chaining containment","desc":"弹窗滚到底，不带着底层一起动"},
+  {"zh":"感知延迟","en":"perceived latency","desc":"让等待在主观上感觉更快"},
+  {"zh":"帧间隔稳定性","en":"frame pacing","desc":"帧率均匀，不卡顿抖动"},
+  {"zh":"弹簧动画","en":"spring animation","desc":"真实物理弹性的运动"},
+  {"zh":"可中断动画","en":"interruptible animation","desc":"播到一半也能随时转向"},
+  {"zh":"速度连续性","en":"velocity continuity","desc":"动画无缝继承手势初速"},
+  {"zh":"对象恒常性","en":"object constancy","desc":"切换视图元素不瞬间消失"},
+  {"zh":"空间连续性","en":"spatial continuity","desc":"页面进出方向始终一致"},
+  {"zh":"乐观更新","en":"optimistic update","desc":"不等接口，先显示成功态"},
+  {"zh":"渐进式渲染","en":"progressive rendering","desc":"核心首屏优先呈现"},
+  {"zh":"多尔蒂阈值","en":"Doherty threshold","desc":"400ms 内响应，进入心流"},
+  {"zh":"FLIP 动画","en":"FLIP animation","desc":"高性能平滑布局过渡"},
+  {"zh":"共享元素转场","en":"shared element transition","desc":"跨页面主体无缝变形"},
+  {"zh":"投机性预加载","en":"speculative preloading","desc":"悬停时提前拉取数据"},
+  {"zh":"防闪烁加载延迟","en":"anti-flicker delay","desc":"极快请求不闪转圈"},
+  {"zh":"滚动锚定","en":"scroll anchoring","desc":"顶部插内容不顶跳阅读"},
+  {"zh":"滚动位置恢复","en":"scroll restoration","desc":"返回列表精准回原位"},
+  {"zh":"状态持久化","en":"state persistence","desc":"刷新重启不丢当前配置"},
+  {"zh":"状态恢复","en":"state restoration","desc":"重开应用无缝回到现场"},
+  {"zh":"焦点管理","en":"focus management","desc":"精准控制键盘焦点去向"},
+  {"zh":"任务恢复延迟","en":"task resumption latency","desc":"被打断后找回思路的耗时"},
+  {"zh":"焦点陷阱","en":"focus trap","desc":"弹窗内锁住 Tab 不外逃"},
+  {"zh":"焦点归还","en":"focus return","desc":"关弹窗焦点回到原按钮"},
+  {"zh":"漫游索引","en":"roving tabindex","desc":"方向键在组件内高效游走"},
+  {"zh":"URL 状态真源","en":"URL as state","desc":"筛选条件进链接，可分享"},
+  {"zh":"优雅降级","en":"graceful degradation","desc":"低配环境平滑退回基础版"},
+  {"zh":"渐进增强","en":"progressive enhancement","desc":"保底可用，再叠加高级体验"},
+  {"zh":"本地优先","en":"local-first","desc":"数据本地秒读写，后台同步"},
+  {"zh":"离线优先","en":"offline-first","desc":"断网照常编辑，连网同步"},
+  {"zh":"幂等性","en":"idempotency","desc":"连点多次，结果只生效一次"},
+  {"zh":"竞态条件","en":"race condition","desc":"旧请求晚到，覆盖新结果"},
+  {"zh":"最终一致性","en":"eventual consistency","desc":"多端同步后收敛为一致"},
+  {"zh":"有限状态机","en":"finite state machine","desc":"消灭非法的中间 UI 状态"},
+  {"zh":"CRDT 协同","en":"CRDT collaboration","desc":"多人实时无冲突并发编辑"},
+  {"zh":"单一数据源","en":"single source of truth","desc":"数据只一处维护，不打架"},
+  {"zh":"过期重验证","en":"stale-while-revalidate","desc":"先秒开缓存，后台静默拉新"},
+  {"zh":"虚拟化渲染","en":"virtual rendering","desc":"万级列表只渲染视口内"},
+  {"zh":"直接操纵","en":"direct manipulation","desc":"直接拖拽改对象，所见即所得"},
+  {"zh":"自然映射","en":"natural mapping","desc":"控件排布与结果方向一致"},
+  {"zh":"可供性","en":"affordance","desc":"对象客观具备的操作可能"},
+  {"zh":"意符","en":"signifier","desc":"告诉用户「点哪、怎么用」的线索"},
+  {"zh":"执行鸿沟","en":"gulf of execution","desc":"想做，却不知怎么点的落差"},
+  {"zh":"评估鸿沟","en":"gulf of evaluation","desc":"点完，却不知成没成的落差"},
+  {"zh":"模式错误","en":"mode error","desc":"忘掉当前模式导致的误操作"},
+  {"zh":"认知卸载","en":"cognitive offloading","desc":"用界面替人脑记住信息"},
+  {"zh":"认知黏滞性","en":"cognitive stickiness","desc":"修改已有决策的麻烦程度"},
+  {"zh":"过早承诺","en":"premature commitment","desc":"信息不全就逼用户做死决定"},
+  {"zh":"心智模型","en":"mental model","desc":"用户脑中对产品的运作预期"},
+  {"zh":"希克定律","en":"Hick’s law","desc":"选项越多，决策越慢"},
+  {"zh":"泰斯勒定律","en":"Tesler’s law","desc":"复杂度应由系统替用户扛"},
+  {"zh":"雅各布定律","en":"Jakob’s law","desc":"顺应用户已有的使用惯例"},
+  {"zh":"信息气味","en":"information scent","desc":"点进去前对内容价值的预判"},
+  {"zh":"信息觅食","en":"information foraging","desc":"按收益成本比快速扫读"},
+  {"zh":"渐进式披露","en":"progressive disclosure","desc":"高级功能按需逐层展开"},
+  {"zh":"分面导航","en":"faceted navigation","desc":"多维度自由组合筛选"},
+  {"zh":"语义距离","en":"semantic distance","desc":"用户口语与界面命名的差距"},
+  {"zh":"命令面板","en":"command palette","desc":"⌘K 搜索直达任意功能"},
+  {"zh":"寻路定位","en":"wayfinding","desc":"随时清楚「我在哪、能去哪」"},
+  {"zh":"零结果救援","en":"zero-result rescue","desc":"搜不到时给纠错与推荐"},
+  {"zh":"变化盲视","en":"change blindness","desc":"切屏瞬间的巨变常被忽略"},
+  {"zh":"无意视盲","en":"inattentional blindness","desc":"专注时对眼前提示视而不见"},
+  {"zh":"注意力捕获","en":"attention capture","desc":"闪烁弹窗强行抢走视线"},
+  {"zh":"凸显效应","en":"pop-out effect","desc":"单一特征让重点一眼跳出"},
+  {"zh":"图底关系","en":"figure-ground","desc":"前景主体与背景清晰分离"},
+  {"zh":"视觉重量","en":"visual weight","desc":"大小明暗带来的主观轻重感"},
+  {"zh":"视觉节奏","en":"visual rhythm","desc":"间距比例构成的浏览韵律"},
+  {"zh":"感知均匀性","en":"perceptual uniformity","desc":"数值等差对应人眼等差"},
+  {"zh":"格式塔原则","en":"Gestalt principles","desc":"靠近、相似即被视为一组"},
+  {"zh":"孤立效应","en":"isolation effect","desc":"一堆相似项里唯一不同的最抢眼"},
+  {"zh":"旗帜盲区","en":"banner blindness","desc":"自动过滤长得像广告的区域"},
+  {"zh":"菲茨定律","en":"Fitts’s law","desc":"目标越大越近，点得越快"},
+  {"zh":"导引定律","en":"steering law","desc":"通道越窄越长，指针越难滑"},
+  {"zh":"无限边缘","en":"infinite edge","desc":"贴屏幕边缘「撞墙」极好点"},
+  {"zh":"拇指热区","en":"thumb zone","desc":"单手握手机的自然舒适范围"},
+  {"zh":"最小触控目标","en":"minimum touch target","desc":"触控区不小于 44×44px"},
+  {"zh":"双手非对称分工","en":"bimanual asymmetry","desc":"左手定基准，右手做精细"},
+  {"zh":"光学对齐","en":"optical alignment","desc":"按视觉重心而非几何坐标对齐"},
+  {"zh":"光学居中","en":"optical centering","desc":"让人眼真正「看着居中」"},
+  {"zh":"光学尺寸","en":"optical sizing","desc":"字号不同，笔画粗细自动微调"},
+  {"zh":"字形超调","en":"overshoot","desc":"圆字略探出基线，才显得齐平"},
+  {"zh":"基线对齐","en":"baseline alignment","desc":"不同字号沿统一文字基线对齐"},
+  {"zh":"等宽数字","en":"tabular numbers","desc":"数字跳动时不左右晃动"},
+  {"zh":"字偶间距","en":"kerning","desc":"特定相邻字符对的精细微调"},
+  {"zh":"标点悬挂","en":"hanging punctuation","desc":"引号句号微探出，让边缘笔直"},
+  {"zh":"同心圆角","en":"concentric radii","desc":"外圆角等于内圆角加内边距"},
+  {"zh":"超椭圆圆角","en":"squircle","desc":"苹果级无折痕顺滑圆角"},
+  {"zh":"OKLCH 色空间","en":"OKLCH color space","desc":"同亮度参数，人眼真正等亮"},
+  {"zh":"同时对比","en":"simultaneous contrast","desc":"同色在深浅底上的明暗错觉"},
+  {"zh":"孤字抑制","en":"orphan control","desc":"杜绝标题末尾孤零零掉一个字"},
+  {"zh":"动态字号","en":"dynamic type","desc":"随系统字体缩放，无损排版"},
+  {"zh":"情境性能力受限","en":"situational limitations","desc":"单手抱娃、户外强光等受限场景"},
+  {"zh":"减弱动态效果","en":"reduced motion","desc":"为易晕用户降级大幅动画"},
+  {"zh":"键盘焦点可见","en":"visible focus","desc":"鼠标无感，Tab 清晰显焦点环"},
+  {"zh":"非纯色编码","en":"non-color coding","desc":"不只靠红绿，辅以图标文字"},
+  {"zh":"镜像布局","en":"mirrored layout","desc":"适配从右到左语种与文本膨胀"},
+  {"zh":"混合主动性交互","en":"mixed initiative","desc":"人与 AI 交替主导推进任务"},
+  {"zh":"可调节自主性","en":"adjustable autonomy","desc":"按风险调节 AI 建议或代执行"},
+  {"zh":"信任校准","en":"trust calibration","desc":"让信任匹配 AI 真实能力，不盲信"},
+  {"zh":"人在回路","en":"human in the loop","desc":"关键节点由人类审批把关"},
+  {"zh":"幽灵文本","en":"ghost text","desc":"低打扰行内灰字补全，Tab 接纳"},
+  {"zh":"差异审阅","en":"diff review","desc":"AI 改动作提案，支持逐块采纳"},
+  {"zh":"上下文显性化","en":"context visibility","desc":"明确告知 AI 当前看见了什么"},
+  {"zh":"生成式界面","en":"generative UI","desc":"按任务实时拼装定制交互控件"},
+  {"zh":"撤销优于确认","en":"undo over confirm","desc":"先执行给撤销，少弹窗打断"},
+  {"zh":"刻意摩擦","en":"deliberate friction","desc":"高危不可逆操作前提高确认门槛"},
+  {"zh":"宽容输入","en":"forgiving input","desc":"自动兼容空格、大小写与多格式"},
+  {"zh":"早奖励晚惩罚","en":"early reward late penalty","desc":"输错失焦再提示，改对立刻绿"},
+  {"zh":"打扰梯度","en":"interruption ladder","desc":"行内 → 轻提示 → 横幅 → 弹窗"},
+  {"zh":"防呆设计","en":"poka-yoke","desc":"从交互结构源头杜绝误操作"},
+  {"zh":"语义设计令牌","en":"semantic tokens","desc":"解耦色值，支撑多主题演进"},
+  {"zh":"容器查询","en":"container queries","desc":"组件按父容器而非整屏自适应"},
+  {"zh":"无头组件","en":"headless components","desc":"抽离交互与无障碍，样式全定制"},
+  {"zh":"峰终定律","en":"peak-end rule","desc":"整体记忆由峰值与结尾主导"},
+  {"zh":"冷静技术","en":"calm technology","desc":"留在外围注意力，不绑架用户"},
+  {"zh":"暗黑模式反模式","en":"dark patterns","desc":"警惕虚假紧迫感与诱导陷阱"}
+];
+
+const SEEN_KEY = 'uiux130.seen.v1';
+const pad2 = n => String(n).padStart(2, '0');
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+/* 每章各术语的全局序号，用于生成 tNN */
+const chapterOf = [];
+let acc = 0;
+SECTIONS.forEach(sec => {
+  for (let i = 0; i < sec.size; i++) chapterOf[acc + i] = sec.no;
+  acc += sec.size;
+});
+
+function readSeen() {
+  try {
+    const raw = localStorage.getItem(SEEN_KEY);
+    if (!raw) return new Set();
+    return new Set(JSON.parse(raw) || []);
+  } catch (e) { return new Set(); }
+}
+const seen = readSeen();
+
+function termIndex(id) {
+  const n = parseInt(String(id).replace(/^t/, ''), 10);
+  return n >= 1 && n <= TERMS.length ? n - 1 : -1;
+}
+
+/* ---------- 今日三练：未练优先 + 按日期确定性抽取 ---------- */
+function dayKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function seededPool() {
+  const unseen = [];
+  TERMS.forEach((_, i) => { if (!seen.has('t' + pad2(i + 1))) unseen.push(i); });
+  return unseen.length >= 3 ? unseen : TERMS.map((_, i) => i);
+}
+function hashStr(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function pickDaily() {
+  const pool = seededPool();
+  let h = hashStr(dayKey() + ':' + pool.length);
+  const out = [];
+  const used = new Set();
+  let guard = 0;
+  while (out.length < 3 && guard++ < 400) {
+    h = (Math.imul(h, 1103515245) + 12345) >>> 0;
+    const idx = pool[h % pool.length];
+    if (!used.has(idx)) { used.add(idx); out.push(idx); }
+  }
+  return out;
+}
+
+function renderDaily() {
+  const pick = pickDaily();
+  const d = new Date();
+  $('#dayLabel').textContent = dayKey() + ' / ' + ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+  const unseenTotal = TERMS.filter((_, i) => !seen.has('t' + pad2(i + 1))).length;
+  $('#dayHint').textContent = unseenTotal > 0
+    ? '还剩 ' + unseenTotal + ' 条没练。练完一条，词典里那格才会点亮。'
+    : '130 条都练过了。今天随机复诊三条。';
+
+  const box = $('#dailyCards');
+  box.innerHTML = pick.map(i => {
+    const { zh, en, desc } = TERMS[i];
+    const id = 't' + pad2(i + 1);
+    const done = seen.has(id);
+    return `<article class="dcard">
+      ${done ? '<span class="seen-tag">练过</span>' : ''}
+      <span class="n">${pad2(i + 1)} · 第 ${chapterOf[i]} 章</span>
+      <h3>${zh}</h3>
+      <span class="en">${en}</span>
+      <p>${desc}</p>
+      <div class="ask">练完自问：刚才那一下，为什么顺 / 为什么不顺？</div>
+      <a class="go" href="glossary.html#${id}">去练这一条</a>
+    </article>`;
+  }).join('');
+}
+
+/* ---------- 进度 ---------- */
+function renderProgress() {
+  const total = TERMS.length;
+  const done = TERMS.filter((_, i) => seen.has('t' + pad2(i + 1))).length;
+  $('#seenNum').textContent = done;
+  $('#progFill').style.width = (done / total * 100) + '%';
+  $('#pillText').textContent = '已练 ' + done + ' / ' + total;
+  $('#pill').classList.add('on');
+  $('#progRight').textContent = done === total ? '全部练完' : '还差 ' + (total - done) + ' 条';
+
+  const chBox = $('#chapters');
+  chBox.innerHTML = '';
+  let base = 0;
+  SECTIONS.forEach(sec => {
+    let d = 0;
+    for (let k = 0; k < sec.size; k++) if (seen.has('t' + pad2(base + k + 1))) d++;
+    base += sec.size;
+    const el = document.createElement('div');
+    el.className = 'ch';
+    el.innerHTML = `<span class="cno">${sec.no}</span><span class="cname">${sec.zh}</span>
+      <span class="cbar"><i style="width:${Math.round(d / sec.size * 100)}%"></i></span>
+      <span class="cnum">${d}/${sec.size}</span>`;
+    chBox.appendChild(el);
+  });
+}
+
+/* ---------- 团队检查清单 ---------- */
+const chosen = new Set(['01', '02', '03']);
+function renderChips() {
+  const box = $('#teamChips');
+  box.innerHTML = SECTIONS.map(sec =>
+    `<button class="chip ${chosen.has(sec.no) ? 'on' : ''}" type="button" data-sec="${sec.no}">
+      <span class="k">${sec.no}</span>${sec.zh}</button>`
+  ).join('');
+}
+function buildChecklist() {
+  if (!chosen.size) return '// 先选至少一个章节\n// 点上面的章节，清单会出现在这里';
+  const lines = [];
+  const names = SECTIONS.filter(s => chosen.has(s.no)).map(s => s.zh).join(' / ');
+  lines.push('# 团队手感检查清单');
+  lines.push('# ' + names);
+  lines.push('');
+  let base = 0;
+  SECTIONS.forEach(sec => {
+    if (!chosen.has(sec.no)) { base += sec.size; return; }
+    lines.push('## ' + sec.no + ' ' + sec.zh + ' · ' + sec.en);
+    for (let k = 0; k < sec.size; k++) {
+      const { zh, en, desc } = TERMS[base + k];
+      lines.push('- [ ] ' + zh + ' (' + en + ') — ' + desc);
+    }
+    lines.push('');
+    base += sec.size;
+  });
+  return lines.join('\n');
+}
+function renderChecklist() {
+  const text = buildChecklist();
+  const out = $('#out');
+  out.textContent = text;
+  const first = text.indexOf('\n## ');
+  if (first > 0) {
+    out.innerHTML = '<span class="h">' + text.slice(0, first)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>' + text.slice(first);
+  }
+}
+
+/* ---------- 复制 ---------- */
+let toastTimer = 0;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+async function copy(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (e) { return false; }
+}
+
+/* ---------- init ---------- */
+function init() {
+  renderDaily();
+  renderProgress();
+  renderChips();
+  renderChecklist();
+
+  $('#teamChips').addEventListener('click', e => {
+    const btn = e.target.closest('[data-sec]');
+    if (!btn) return;
+    const no = btn.dataset.sec;
+    chosen.has(no) ? chosen.delete(no) : chosen.add(no);
+    btn.classList.toggle('on', chosen.has(no));
+    renderChecklist();
+  });
+
+  $('#copyBtn').addEventListener('click', async () => {
+    const text = buildChecklist();
+    const ok = await copy(text);
+    toast(ok ? '清单已复制，贴进你的文档吧' : '复制失败，请手动选中');
+  });
+
+  /* 从词典页返回时刷新进度 */
+  window.addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    const fresh = readSeen();
+    seen.clear();
+    fresh.forEach(v => seen.add(v));
+    renderDaily();
+    renderProgress();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    const fresh = readSeen();
+    if (fresh.size === seen.size) return;
+    seen.clear();
+    fresh.forEach(v => seen.add(v));
+    renderDaily();
+    renderProgress();
+  });
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+</script>
+</body>
+</html>
